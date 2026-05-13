@@ -1,0 +1,1681 @@
+<!DOCTYPE html>
+<!-- saved from url=(0071)file:///C:/Users/Anastasia/Downloads/kanban-calendar_5_updated_1_1.html -->
+<html lang="en"><head><meta http-equiv="Content-Type" content="text/html; charset=UTF-8">
+
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Baltic Business Trip · May 18–27</title>
+<link href="./Baltic Business Trip · May 18–27_files/css2" rel="stylesheet">
+<style>
+  :root {
+    --bg: #f7f5f2;
+    --surface: #ffffff;
+    --card: #ffffff;
+    --border: #e0dbd4;
+    --accent: #a0763a;
+    --accent2: #3a7ea0;
+    --accent3: #4a9a3a;
+    --accent4: #a03a3a;
+    --text: #1a1714;
+    --muted: #8a8078;
+    --tag-bg: rgba(160,118,58,0.08);
+    --accent5: #7a4aa0;
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: 'DM Mono', monospace;
+    min-height: 100vh;
+    padding: 0;
+  }
+
+  /* Grain overlay */
+  body::before {
+    content: '';
+    position: fixed;
+    inset: 0;
+    background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noise'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noise)' opacity='0.04'/%3E%3C/svg%3E");
+    pointer-events: none;
+    z-index: 999;
+    opacity: 0.15;
+  }
+
+  header {
+    padding: 2.5rem 2rem 1.5rem;
+    border-bottom: 1px solid var(--border);
+    display: flex;
+    align-items: flex-end;
+    gap: 2rem;
+    flex-wrap: wrap;
+  }
+
+  .header-title h1 {
+    font-family: 'DM Serif Display', serif;
+    font-size: clamp(1.8rem, 4vw, 2.8rem);
+    color: var(--accent);
+    line-height: 1;
+    letter-spacing: -0.02em;
+  }
+
+  .header-title p {
+    font-size: 0.72rem;
+    color: var(--muted);
+    margin-top: 0.4rem;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+  }
+
+  .legend {
+    display: flex;
+    gap: 1rem;
+    flex-wrap: wrap;
+    margin-left: auto;
+    align-items: center;
+  }
+
+  .legend-item {
+    display: flex;
+    align-items: center;
+    gap: 0.4rem;
+    font-size: 0.65rem;
+    color: var(--muted);
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+  }
+
+  .legend-dot {
+    width: 8px; height: 8px;
+    border-radius: 50%;
+    flex-shrink: 0;
+  }
+
+  .board {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+    gap: 0;
+    padding: 0;
+    border-left: 1px solid var(--border);
+  }
+
+  .day-col {
+    border-right: 1px solid var(--border);
+    border-bottom: 1px solid var(--border);
+    min-height: 480px;
+    display: flex;
+    flex-direction: column;
+    transition: background 0.2s;
+  }
+
+  .day-col:hover {
+    background: rgba(200,169,126,0.02);
+  }
+
+  .day-header {
+    padding: 1rem 1rem 0.8rem;
+    border-bottom: 1px solid var(--border);
+    position: sticky;
+    top: 0;
+    background: var(--bg);
+    z-index: 10;
+    align-items: center;
+    justify-content: space-between;
+  }
+
+  .day-header .day-info {}
+
+  .day-num {
+    font-family: 'DM Serif Display', serif;
+    font-size: 2rem;
+    color: var(--accent);
+    line-height: 1;
+  }
+
+  .day-name {
+    font-size: 0.62rem;
+    color: var(--muted);
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    margin-top: 0.1rem;
+  }
+
+  .day-city {
+    font-size: 0.6rem;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: var(--accent2);
+    background: rgba(126,184,200,0.1);
+    padding: 0.2rem 0.5rem;
+    border-radius: 2px;
+    border: 1px solid rgba(126,184,200,0.2);
+  }
+
+  .day-body {
+    padding: 0.75rem;
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    gap: 0.5rem;
+  }
+
+  /* Meeting card */
+  .meeting-card {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 4px;
+    padding: 0.65rem 0.75rem;
+    position: relative;
+    cursor: pointer;
+    transition: border-color 0.2s, transform 0.15s;
+    animation: slideIn 0.3s ease both;
+  }
+
+  .meeting-card:hover {
+    border-color: var(--accent);
+    transform: translateY(-1px);
+  }
+
+  .meeting-card::before {
+    content: '';
+    position: absolute;
+    left: 0; top: 0; bottom: 0;
+    width: 3px;
+    border-radius: 4px 0 0 4px;
+  }
+
+  .type-client::before { background: var(--accent); }
+  .type-travel::before { background: var(--accent2); }
+  .type-hotel::before { background: var(--accent3); }
+  .type-note::before { background: var(--accent4); }
+  .type-prospecting::before { background: var(--accent5); }
+
+  .card-edit {
+    background: none;
+    border: none;
+    color: var(--muted);
+    cursor: pointer;
+    font-size: 0.7rem;
+    padding: 0;
+    line-height: 1;
+    transition: color 0.2s;
+    margin-left: auto;
+  }
+  .card-edit:hover { color: var(--accent2); }
+
+  .card-time {
+    font-size: 0.6rem;
+    color: var(--muted);
+    letter-spacing: 0.08em;
+    margin-bottom: 0.25rem;
+  }
+
+  .card-title {
+    font-size: 0.75rem;
+    color: var(--text);
+    font-weight: 500;
+    line-height: 1.3;
+  }
+
+  .card-detail {
+    font-size: 0.62rem;
+    color: var(--muted);
+    margin-top: 0.3rem;
+    line-height: 1.4;
+  }
+
+  .card-fields {
+    margin-top: 0.35rem;
+    display: flex;
+    flex-direction: column;
+    gap: 0.2rem;
+  }
+
+  .card-field {
+    display: flex;
+    align-items: flex-start;
+    gap: 0.3rem;
+    font-size: 0.6rem;
+    color: var(--muted);
+    line-height: 1.4;
+  }
+
+  .card-field-icon {
+    flex-shrink: 0;
+    font-size: 0.6rem;
+    opacity: 0.6;
+    margin-top: 0.05rem;
+  }
+
+  .card-field-val {
+    word-break: break-word;
+  }
+
+  .card-field-val.is-tbc {
+    color: #b8860b;
+    font-style: italic;
+    opacity: 0.7;
+  }
+
+  .card-actions {
+    display: flex;
+    gap: 0.3rem;
+    margin-top: 0.5rem;
+  }
+
+  .card-tag {
+    font-size: 0.55rem;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    padding: 0.15rem 0.4rem;
+    border-radius: 2px;
+    background: var(--tag-bg);
+    color: var(--accent);
+    border: 1px solid rgba(200,169,126,0.15);
+  }
+
+  .card-delete {
+    margin-left: auto;
+    background: none;
+    border: none;
+    color: var(--muted);
+    cursor: pointer;
+    font-size: 0.7rem;
+    padding: 0;
+    line-height: 1;
+    transition: color 0.2s;
+  }
+  .card-delete:hover { color: var(--accent4); }
+
+  .sort-btn {
+    background: none;
+    border: none;
+    color: var(--muted);
+    cursor: pointer;
+    font-family: 'DM Mono', monospace;
+    font-size: 0.58rem;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    padding: 0.2rem 0.4rem;
+    border-radius: 2px;
+    border: 1px solid var(--border);
+    transition: border-color 0.2s, color 0.2s;
+    white-space: nowrap;
+  }
+  .sort-btn:hover { border-color: var(--accent); color: var(--accent); }
+
+  .meeting-card[draggable="true"] { cursor: grab; }
+  .meeting-card[draggable="true"]:active { cursor: grabbing; }
+  .meeting-card.dragging { opacity: 0.4; border-style: dashed; }
+  .meeting-card.drag-over { border-color: var(--accent2); background: rgba(58,126,160,0.05); transform: translateY(-2px); }
+
+  /* Add button */
+  .add-btn {
+    display: flex;
+    align-items: center;
+    gap: 0.4rem;
+    background: none;
+    border: 1px dashed var(--border);
+    color: var(--muted);
+    font-family: 'DM Mono', monospace;
+    font-size: 0.65rem;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    padding: 0.6rem 0.75rem;
+    border-radius: 4px;
+    cursor: pointer;
+    width: 100%;
+    transition: border-color 0.2s, color 0.2s;
+    margin-top: auto;
+  }
+
+  .add-btn:hover {
+    border-color: var(--accent);
+    color: var(--accent);
+  }
+
+  /* Modal */
+  .modal-overlay {
+    position: fixed;
+    inset: 0;
+    background: rgba(100,90,80,0.4);
+    backdrop-filter: blur(4px);
+    z-index: 100;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 0.2s;
+  }
+
+  .modal-overlay.open {
+    opacity: 1;
+    pointer-events: all;
+  }
+
+  .modal {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    padding: 1.5rem;
+    width: 90%;
+    max-width: 360px;
+    transform: translateY(12px);
+    transition: transform 0.2s;
+  }
+
+  .modal-overlay.open .modal {
+    transform: translateY(0);
+  }
+
+  .modal h2 {
+    font-family: 'DM Serif Display', serif;
+    font-size: 1.2rem;
+    color: var(--accent);
+    margin-bottom: 1rem;
+  }
+
+  .modal h2.edit-mode {
+    color: var(--accent2);
+  }
+
+  .modal label {
+    display: block;
+    font-size: 0.62rem;
+    color: var(--muted);
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    margin-bottom: 0.3rem;
+    margin-top: 0.75rem;
+  }
+
+  .modal input, .modal select, .modal textarea {
+    width: 100%;
+    background: var(--card);
+    border: 1px solid var(--border);
+    color: var(--text);
+    font-family: 'DM Mono', monospace;
+    font-size: 0.75rem;
+    padding: 0.55rem 0.7rem;
+    border-radius: 4px;
+    outline: none;
+    transition: border-color 0.2s;
+    resize: vertical;
+  }
+
+  .modal input:focus, .modal select:focus, .modal textarea:focus {
+    border-color: var(--accent);
+  }
+
+  .modal select option { background: var(--card); }
+
+  .modal-actions {
+    display: flex;
+    gap: 0.5rem;
+    margin-top: 1.2rem;
+  }
+
+  .btn-primary {
+    flex: 1;
+    background: var(--accent);
+    color: var(--bg);
+    border: none;
+    font-family: 'DM Mono', monospace;
+    font-size: 0.7rem;
+    font-weight: 500;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    padding: 0.65rem;
+    border-radius: 4px;
+    cursor: pointer;
+    transition: opacity 0.2s;
+  }
+  .btn-primary:hover { opacity: 0.85; }
+
+  .btn-cancel {
+    background: none;
+    border: 1px solid var(--border);
+    color: var(--muted);
+    font-family: 'DM Mono', monospace;
+    font-size: 0.7rem;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    padding: 0.65rem 1rem;
+    border-radius: 4px;
+    cursor: pointer;
+    transition: border-color 0.2s, color 0.2s;
+  }
+  .btn-cancel:hover { border-color: var(--muted); color: var(--text); }
+
+  @keyframes slideIn {
+    from { opacity: 0; transform: translateY(6px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+
+  /* Counter badge */
+  .count-badge {
+    font-size: 0.6rem;
+    background: var(--tag-bg);
+    color: var(--accent);
+    border: 1px solid rgba(200,169,126,0.2);
+    border-radius: 10px;
+    padding: 0.1rem 0.45rem;
+    min-width: 1.4rem;
+    text-align: center;
+  }
+
+  /* Weekend tint */
+  .is-weekend .day-header { background: #ede9e3; }
+  .is-weekend { background: #f0ece6; }
+
+  @media (max-width: 600px) {
+    .board { grid-template-columns: 1fr 1fr; }
+    header { padding: 1.5rem 1rem 1rem; gap: 1rem; }
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="header-title">
+    <h1>Baltic Business Trip</h1>
+    <p>Kanban Calendar · May 18 – 27, 2026 · Client Meetings</p>
+  </div>
+  <div class="legend">
+    <div class="legend-item"><div class="legend-dot" style="background:var(--accent)"></div> Meeting</div>
+    <div class="legend-item"><div class="legend-dot" style="background:var(--accent5)"></div> Prospecting</div>
+    <div class="legend-item"><div class="legend-dot" style="background:var(--accent2)"></div> Travel</div>
+    <div class="legend-item"><div class="legend-dot" style="background:var(--accent3)"></div> Accommodation</div>
+    <div class="legend-item"><div class="legend-dot" style="background:var(--accent4)"></div> Note</div>
+  </div>
+</header>
+
+<div class="board" id="board"><div class="day-col">
+      <div class="day-header" style="display:flex;align-items:center;justify-content:space-between;">
+        <div class="day-info">
+          <div class="day-num">18</div>
+          <div class="day-name">May · Mon</div>
+        </div>
+        <div style="display:flex;flex-direction:column;align-items:flex-end;gap:0.4rem">
+          <div class="day-city">Tallinn</div>
+          <div style="display:flex;align-items:center;gap:0.35rem;">
+            <button class="sort-btn" onclick="sortByTime(18)" title="Sort by time">⏱ Sort</button>
+            <div class="count-badge">5</div>
+          </div>
+        </div>
+      </div>
+      <div class="day-body" id="body-18">
+        
+    <div class="meeting-card type-client" draggable="true" data-date="18" data-index="0" style="animation-delay:0s">
+      <div class="card-time">10:00</div>
+      <div class="card-title">APG Interiors (HomeIdea)</div>
+      <div class="card-detail">Happy to meet, Prospecting
+CONFIRMED</div>
+      <div class="card-fields">
+        <div class="card-field"><span class="card-field-icon">📍</span><span class="card-field-val">Filmi tn 6, 10152 Tallinn</span></div>
+        <div class="card-field"><span class="card-field-icon">👤</span><span class="card-field-val">Anna, info@ideahome.ee</span></div>
+        <div class="card-field"><span class="card-field-icon">📞</span><span class="card-field-val">+3725255487</span></div>
+      </div>
+      <div class="card-fields" style="margin-top:0.35rem;padding-top:0.3rem;border-top:1px dashed var(--border)"><div class="card-field"><span class="card-field-icon">💬</span><span class="card-field-val">email with time and date is sent</span></div></div>
+      <div class="card-actions">
+        <span class="card-tag">Meeting</span>
+        <button class="card-edit" onclick="openEditModal(18, 0)" title="Edit">✎</button>
+        <button class="card-delete" onclick="deleteCard(18, 0)" title="Remove">✕</button>
+      </div>
+    </div>
+  
+    <div class="meeting-card type-client" draggable="true" data-date="18" data-index="1" style="animation-delay:0.05s">
+      <div class="card-time">11:30</div>
+      <div class="card-title">OCCO</div>
+      <div class="card-detail">Ex-Client, 2021-2022-2023, total 32862.70 euros</div>
+      <div class="card-fields">
+        <div class="card-field"><span class="card-field-icon">📍</span><span class="card-field-val">Rotermanni tn 18, 10111 Tallinn</span></div>
+        <div class="card-field"><span class="card-field-icon">👤</span><span class="card-field-val">Mila</span></div>
+        <div class="card-field"><span class="card-field-icon">📞</span><span class="card-field-val">+ 372 5016617</span></div>
+      </div>
+      
+      <div class="card-actions">
+        <span class="card-tag">Meeting</span>
+        <button class="card-edit" onclick="openEditModal(18, 1)" title="Edit">✎</button>
+        <button class="card-delete" onclick="deleteCard(18, 1)" title="Remove">✕</button>
+      </div>
+    </div>
+  
+    <div class="meeting-card type-prospecting" draggable="true" data-date="18" data-index="2" style="animation-delay:0.1s">
+      <div class="card-time">12:00</div>
+      <div class="card-title">SEES INTERIORS</div>
+      
+      <div class="card-fields">
+        <div class="card-field"><span class="card-field-icon">📍</span><span class="card-field-val">Paavli tn 2a, 10412 Tallinn</span></div>
+        <div class="card-field"><span class="card-field-icon">👤</span><span class="card-field-val">Tuuliki Pratt</span></div>
+        <div class="card-field"><span class="card-field-icon">📞</span><span class="card-field-val">+372 5873 2216</span></div>
+      </div>
+      
+      <div class="card-actions">
+        <span class="card-tag">Prospecting</span>
+        <button class="card-edit" onclick="openEditModal(18, 2)" title="Edit">✎</button>
+        <button class="card-delete" onclick="deleteCard(18, 2)" title="Remove">✕</button>
+      </div>
+    </div>
+  
+    <div class="meeting-card type-client" draggable="true" data-date="18" data-index="3" style="animation-delay:0.15000000000000002s">
+      <div class="card-time">16:00</div>
+      <div class="card-title">AHRA Studio</div>
+      <div class="card-detail">Ex-client, 2023-2024, total 3914.00 euros
+CONFIRMED</div>
+      <div class="card-fields">
+        <div class="card-field"><span class="card-field-icon">📍</span><span class="card-field-val">Uus-Volta 7, 10411 Tallinn</span></div>
+        <div class="card-field"><span class="card-field-icon">👤</span><span class="card-field-val">Julia Stepchenko, info@arha.ee</span></div>
+        <div class="card-field"><span class="card-field-icon">📞</span><span class="card-field-val">+372 5373 5634</span></div>
+      </div>
+      <div class="card-fields" style="margin-top:0.35rem;padding-top:0.3rem;border-top:1px dashed var(--border)"><div class="card-field"><span class="card-field-icon">💬</span><span class="card-field-val">email with time and date is sent</span></div></div>
+      <div class="card-actions">
+        <span class="card-tag">Meeting</span>
+        <button class="card-edit" onclick="openEditModal(18, 3)" title="Edit">✎</button>
+        <button class="card-delete" onclick="deleteCard(18, 3)" title="Remove">✕</button>
+      </div>
+    </div>
+  
+    <div class="meeting-card type-prospecting" draggable="true" data-date="18" data-index="4" style="animation-delay:0.2s">
+      <div class="card-time">17:30</div>
+      <div class="card-title">Lennuk</div>
+      <div class="card-detail">Potencial client, liina@lennukas.ee</div>
+      <div class="card-fields">
+        <div class="card-field"><span class="card-field-icon">📍</span><span class="card-field-val">Narva mnt 7d, 10117 Tallinn</span></div>
+        <div class="card-field"><span class="card-field-icon">👤</span><span class="card-field-val">Liina Vaino, liina@lennukas.ee</span></div>
+        <div class="card-field"><span class="card-field-icon">📞</span><span class="card-field-val">+372 562 474 86</span></div>
+      </div>
+      
+      <div class="card-actions">
+        <span class="card-tag">Prospecting</span>
+        <button class="card-edit" onclick="openEditModal(18, 4)" title="Edit">✎</button>
+        <button class="card-delete" onclick="deleteCard(18, 4)" title="Remove">✕</button>
+      </div>
+    </div>
+  
+        <button class="add-btn" onclick="openModal(18)">+ Add entry</button>
+      </div>
+    </div><div class="day-col">
+      <div class="day-header" style="display:flex;align-items:center;justify-content:space-between;">
+        <div class="day-info">
+          <div class="day-num">19</div>
+          <div class="day-name">May · Tue</div>
+        </div>
+        <div style="display:flex;flex-direction:column;align-items:flex-end;gap:0.4rem">
+          <div class="day-city">Tallinn</div>
+          <div style="display:flex;align-items:center;gap:0.35rem;">
+            <button class="sort-btn" onclick="sortByTime(19)" title="Sort by time">⏱ Sort</button>
+            <div class="count-badge">4</div>
+          </div>
+        </div>
+      </div>
+      <div class="day-body" id="body-19">
+        
+    <div class="meeting-card type-client" draggable="true" data-date="19" data-index="0" style="animation-delay:0s">
+      <div class="card-time">09:30</div>
+      <div class="card-title">ASTIEKS</div>
+      <div class="card-detail">Prospecting, stas@astieks.com
+CONFIRMED</div>
+      <div class="card-fields">
+        <div class="card-field"><span class="card-field-icon">📍</span><span class="card-field-val">Kentmanni tn 6, 10116 Tallinn</span></div>
+        <div class="card-field"><span class="card-field-icon">👤</span><span class="card-field-val">Stanislav, stas@astieks.com</span></div>
+        <div class="card-field"><span class="card-field-icon">📞</span><span class="card-field-val">+37258877752</span></div>
+      </div>
+      <div class="card-fields" style="margin-top:0.35rem;padding-top:0.3rem;border-top:1px dashed var(--border)"><div class="card-field"><span class="card-field-icon">💬</span><span class="card-field-val">email with time and date is sent</span></div></div>
+      <div class="card-actions">
+        <span class="card-tag">Meeting</span>
+        <button class="card-edit" onclick="openEditModal(19, 0)" title="Edit">✎</button>
+        <button class="card-delete" onclick="deleteCard(19, 0)" title="Remove">✕</button>
+      </div>
+    </div>
+  
+    <div class="meeting-card type-client" draggable="true" data-date="19" data-index="1" style="animation-delay:0.05s">
+      <div class="card-time">11:00</div>
+      <div class="card-title">DEKOOR</div>
+      <div class="card-detail">Prospecting, focus
+CONFIRMED</div>
+      <div class="card-fields">
+        <div class="card-field"><span class="card-field-icon">📍</span><span class="card-field-val">Maakri tn 19/2, 10145 Tallinn</span></div>
+        <div class="card-field"><span class="card-field-icon">👤</span><span class="card-field-val">Jhonatan Calderon</span></div>
+        <div class="card-field"><span class="card-field-icon">📞</span><span class="card-field-val">+372 517 0124</span></div>
+      </div>
+      <div class="card-fields" style="margin-top:0.35rem;padding-top:0.3rem;border-top:1px dashed var(--border)"><div class="card-field"><span class="card-field-icon">💬</span><span class="card-field-val">email with time and date is sent</span></div></div>
+      <div class="card-actions">
+        <span class="card-tag">Meeting</span>
+        <button class="card-edit" onclick="openEditModal(19, 1)" title="Edit">✎</button>
+        <button class="card-delete" onclick="deleteCard(19, 1)" title="Remove">✕</button>
+      </div>
+    </div>
+  
+    <div class="meeting-card type-client" draggable="true" data-date="19" data-index="2" style="animation-delay:0.1s">
+      <div class="card-time">14:30</div>
+      <div class="card-title">Boutique Line</div>
+      <div class="card-detail">Ex-client, 2022, total 1972.00 euros
+CONFIRMED</div>
+      <div class="card-fields">
+        <div class="card-field"><span class="card-field-icon">📍</span><span class="card-field-val">Maakri tn 21, 10145 Tallinn</span></div>
+        <div class="card-field"><span class="card-field-icon">👤</span><span class="card-field-val">Nina Custodero</span></div>
+        <div class="card-field"><span class="card-field-icon">📞</span><span class="card-field-val">+372 5558 2039</span></div>
+      </div>
+      <div class="card-fields" style="margin-top:0.35rem;padding-top:0.3rem;border-top:1px dashed var(--border)"><div class="card-field"><span class="card-field-icon">💬</span><span class="card-field-val">whatsapp message is sent, Nina will not be there, but wull be her colleagues</span></div></div>
+      <div class="card-actions">
+        <span class="card-tag">Meeting</span>
+        <button class="card-edit" onclick="openEditModal(19, 2)" title="Edit">✎</button>
+        <button class="card-delete" onclick="deleteCard(19, 2)" title="Remove">✕</button>
+      </div>
+    </div>
+  
+    <div class="meeting-card type-prospecting" draggable="true" data-date="19" data-index="3" style="animation-delay:0.15000000000000002s">
+      <div class="card-time">16:30</div>
+      <div class="card-title">Atelier Design Store</div>
+      
+      <div class="card-fields">
+        <div class="card-field"><span class="card-field-icon">📍</span><span class="card-field-val">Rävala pst 7, 10143 Tallinn</span></div>
+        <div class="card-field"><span class="card-field-icon">👤</span><span class="card-field-val">Piret Sillo</span></div>
+        <div class="card-field"><span class="card-field-icon">📞</span><span class="card-field-val">+372 529 4575, +372 641 9119</span></div>
+      </div>
+      
+      <div class="card-actions">
+        <span class="card-tag">Prospecting</span>
+        <button class="card-edit" onclick="openEditModal(19, 3)" title="Edit">✎</button>
+        <button class="card-delete" onclick="deleteCard(19, 3)" title="Remove">✕</button>
+      </div>
+    </div>
+  
+        <button class="add-btn" onclick="openModal(19)">+ Add entry</button>
+      </div>
+    </div><div class="day-col">
+      <div class="day-header" style="display:flex;align-items:center;justify-content:space-between;">
+        <div class="day-info">
+          <div class="day-num">20</div>
+          <div class="day-name">May · Wed</div>
+        </div>
+        <div style="display:flex;flex-direction:column;align-items:flex-end;gap:0.4rem">
+          <div class="day-city">Tallinn</div>
+          <div style="display:flex;align-items:center;gap:0.35rem;">
+            <button class="sort-btn" onclick="sortByTime(20)" title="Sort by time">⏱ Sort</button>
+            <div class="count-badge">4</div>
+          </div>
+        </div>
+      </div>
+      <div class="day-body" id="body-20">
+        
+    <div class="meeting-card type-client" draggable="true" data-date="20" data-index="0" style="animation-delay:0s">
+      <div class="card-time">11:00</div>
+      <div class="card-title">AEG&amp;RUUM Sisustus | Tähepoiss OÜ</div>
+      <div class="card-detail">She is happy to meet, available on that week, focus
+CONFIRMED</div>
+      <div class="card-fields">
+        <div class="card-field"><span class="card-field-icon">📍</span><span class="card-field-val">J. Kunderi tn 8a, 10121 Tallinn</span></div>
+        <div class="card-field"><span class="card-field-icon">👤</span><span class="card-field-val">Tanja, info@aegruumsisustus.ee</span></div>
+        <div class="card-field"><span class="card-field-icon">📞</span><span class="card-field-val">+372 6 419 044</span></div>
+      </div>
+      <div class="card-fields" style="margin-top:0.35rem;padding-top:0.3rem;border-top:1px dashed var(--border)"><div class="card-field"><span class="card-field-icon">💬</span><span class="card-field-val">email with date and time is sent</span></div></div>
+      <div class="card-actions">
+        <span class="card-tag">Meeting</span>
+        <button class="card-edit" onclick="openEditModal(20, 0)" title="Edit">✎</button>
+        <button class="card-delete" onclick="deleteCard(20, 0)" title="Remove">✕</button>
+      </div>
+    </div>
+  
+    <div class="meeting-card type-prospecting" draggable="true" data-date="20" data-index="1" style="animation-delay:0.05s">
+      <div class="card-time">12:30</div>
+      <div class="card-title">DECO HOUSE</div>
+      <div class="card-detail">Good feedback for meeting
+TO BE CONFIRMED</div>
+      <div class="card-fields">
+        <div class="card-field"><span class="card-field-icon">📍</span><span class="card-field-val">F. R. Faehlmanni tn 8, 10125 Tallinn</span></div>
+        <div class="card-field"><span class="card-field-icon">👤</span><span class="card-field-val">Elo Venesaar, elo@decohouse.ee</span></div>
+        <div class="card-field"><span class="card-field-icon">📞</span><span class="card-field-val">+37258093032</span></div>
+      </div>
+      
+      <div class="card-actions">
+        <span class="card-tag">Prospecting</span>
+        <button class="card-edit" onclick="openEditModal(20, 1)" title="Edit">✎</button>
+        <button class="card-delete" onclick="deleteCard(20, 1)" title="Remove">✕</button>
+      </div>
+    </div>
+  
+    <div class="meeting-card type-prospecting" draggable="true" data-date="20" data-index="2" style="animation-delay:0.1s">
+      <div class="card-time">14:30</div>
+      <div class="card-title">INSPIRA</div>
+      <div class="card-detail">Prospecting, inspira@inspira.ee
+TO BE CONFIRMED</div>
+      <div class="card-fields">
+        <div class="card-field"><span class="card-field-icon">📍</span><span class="card-field-val">Pärnu mnt. 137, 11314 Tallinn</span></div>
+        <div class="card-field"><span class="card-field-icon">👤</span><span class="card-field-val">Who, inspira@inspira.ee</span></div>
+        <div class="card-field"><span class="card-field-icon">📞</span><span class="card-field-val">+37256211113</span></div>
+      </div>
+      <div class="card-fields" style="margin-top:0.35rem;padding-top:0.3rem;border-top:1px dashed var(--border)"><div class="card-field"><span class="card-field-icon">💬</span><span class="card-field-val">email with the meeting request is sent, to call</span></div></div>
+      <div class="card-actions">
+        <span class="card-tag">Prospecting</span>
+        <button class="card-edit" onclick="openEditModal(20, 2)" title="Edit">✎</button>
+        <button class="card-delete" onclick="deleteCard(20, 2)" title="Remove">✕</button>
+      </div>
+    </div>
+  
+    <div class="meeting-card type-prospecting" draggable="true" data-date="20" data-index="3" style="animation-delay:0.15000000000000002s">
+      <div class="card-time">16:00</div>
+      <div class="card-title">Kadi Jair Sisedisain</div>
+      <div class="card-detail">Prospecting, merike@sisekujundaja.ee</div>
+      <div class="card-fields">
+        <div class="card-field"><span class="card-field-icon">📍</span><span class="card-field-val">Kanali tee 4, Kesklinna linnaosa, Peetri, 10112 Harju</span></div>
+        <div class="card-field"><span class="card-field-icon">👤</span><span class="card-field-val">Merike Aro</span></div>
+        <div class="card-field"><span class="card-field-icon">📞</span><span class="card-field-val">+3725282510</span></div>
+      </div>
+      
+      <div class="card-actions">
+        <span class="card-tag">Prospecting</span>
+        <button class="card-edit" onclick="openEditModal(20, 3)" title="Edit">✎</button>
+        <button class="card-delete" onclick="deleteCard(20, 3)" title="Remove">✕</button>
+      </div>
+    </div>
+  
+        <button class="add-btn" onclick="openModal(20)">+ Add entry</button>
+      </div>
+    </div><div class="day-col">
+      <div class="day-header" style="display:flex;align-items:center;justify-content:space-between;">
+        <div class="day-info">
+          <div class="day-num">21</div>
+          <div class="day-name">May · Thu</div>
+        </div>
+        <div style="display:flex;flex-direction:column;align-items:flex-end;gap:0.4rem">
+          <div class="day-city">Pärnu</div>
+          <div style="display:flex;align-items:center;gap:0.35rem;">
+            <button class="sort-btn" onclick="sortByTime(21)" title="Sort by time">⏱ Sort</button>
+            <div class="count-badge">4</div>
+          </div>
+        </div>
+      </div>
+      <div class="day-body" id="body-21">
+        
+    <div class="meeting-card type-prospecting" draggable="true" data-date="21" data-index="0" style="animation-delay:0s">
+      <div class="card-time">11:00</div>
+      <div class="card-title">PALAZZO INTERIORS</div>
+      <div class="card-detail">Prospecting, focus
+TO BE CONFIRMED</div>
+      <div class="card-fields">
+        <div class="card-field"><span class="card-field-icon">📍</span><span class="card-field-val">Pikk tn 16, Pärnu, 80013 Pärnu maakond</span></div>
+        <div class="card-field"><span class="card-field-icon">👤</span><span class="card-field-val">Airita, airita@palazzo.ee, reena@palazzo.ee</span></div>
+        <div class="card-field"><span class="card-field-icon">📞</span><span class="card-field-val">+372 56 40 851</span></div>
+      </div>
+      <div class="card-fields" style="margin-top:0.35rem;padding-top:0.3rem;border-top:1px dashed var(--border)"><div class="card-field"><span class="card-field-icon">💬</span><span class="card-field-val">email with meeting request is sent, to call</span></div></div>
+      <div class="card-actions">
+        <span class="card-tag">Prospecting</span>
+        <button class="card-edit" onclick="openEditModal(21, 0)" title="Edit">✎</button>
+        <button class="card-delete" onclick="deleteCard(21, 0)" title="Remove">✕</button>
+      </div>
+    </div>
+  
+    <div class="meeting-card type-prospecting" draggable="true" data-date="21" data-index="1" style="animation-delay:0.05s">
+      <div class="card-time">12:30</div>
+      <div class="card-title">Studio Aurelie Desmas</div>
+      <div class="card-detail">Prospecting, ad@studioaurelie.com</div>
+      <div class="card-fields">
+        <div class="card-field"><span class="card-field-icon">📍</span><span class="card-field-val">Esplanaadi 24a, Pärnu 80012</span></div>
+        
+        <div class="card-field"><span class="card-field-icon">📞</span><span class="card-field-val">+372 5855 5681</span></div>
+      </div>
+      
+      <div class="card-actions">
+        <span class="card-tag">Prospecting</span>
+        <button class="card-edit" onclick="openEditModal(21, 1)" title="Edit">✎</button>
+        <button class="card-delete" onclick="deleteCard(21, 1)" title="Remove">✕</button>
+      </div>
+    </div>
+  
+    <div class="meeting-card type-travel" draggable="true" data-date="21" data-index="2" style="animation-delay:0.1s">
+      <div class="card-time">14:00</div>
+      <div class="card-title">Travel Riga</div>
+      <div class="card-detail">360km</div>
+      
+      
+      <div class="card-actions">
+        <span class="card-tag">Travel</span>
+        <button class="card-edit" onclick="openEditModal(21, 2)" title="Edit">✎</button>
+        <button class="card-delete" onclick="deleteCard(21, 2)" title="Remove">✕</button>
+      </div>
+    </div>
+  
+    <div class="meeting-card type-hotel" draggable="true" data-date="21" data-index="3" style="animation-delay:0.15000000000000002s">
+      <div class="card-time">20:00</div>
+      <div class="card-title">Riga</div>
+      
+      
+      
+      <div class="card-actions">
+        <span class="card-tag">Hotel</span>
+        <button class="card-edit" onclick="openEditModal(21, 3)" title="Edit">✎</button>
+        <button class="card-delete" onclick="deleteCard(21, 3)" title="Remove">✕</button>
+      </div>
+    </div>
+  
+        <button class="add-btn" onclick="openModal(21)">+ Add entry</button>
+      </div>
+    </div><div class="day-col">
+      <div class="day-header" style="display:flex;align-items:center;justify-content:space-between;">
+        <div class="day-info">
+          <div class="day-num">22</div>
+          <div class="day-name">May · Fri</div>
+        </div>
+        <div style="display:flex;flex-direction:column;align-items:flex-end;gap:0.4rem">
+          <div class="day-city">Riga</div>
+          <div style="display:flex;align-items:center;gap:0.35rem;">
+            <button class="sort-btn" onclick="sortByTime(22)" title="Sort by time">⏱ Sort</button>
+            <div class="count-badge">6</div>
+          </div>
+        </div>
+      </div>
+      <div class="day-body" id="body-22">
+        
+    <div class="meeting-card type-client" draggable="true" data-date="22" data-index="0" style="animation-delay:0s">
+      <div class="card-time">10:00</div>
+      <div class="card-title">USTORI</div>
+      <div class="card-detail">Client, 2021-2022, 2026 - 2162.90 euros. total 3074.90 euros
+CONFIRMED</div>
+      <div class="card-fields">
+        <div class="card-field"><span class="card-field-icon">📍</span><span class="card-field-val">Dzirnavu iela 1, Centra rajons, Rīga, LV-1010</span></div>
+        <div class="card-field"><span class="card-field-icon">👤</span><span class="card-field-val">Tiina Roze, tiina@ustori.eu</span></div>
+        <div class="card-field"><span class="card-field-icon">📞</span><span class="card-field-val">+371 26791111</span></div>
+      </div>
+      <div class="card-fields" style="margin-top:0.35rem;padding-top:0.3rem;border-top:1px dashed var(--border)"><div class="card-field"><span class="card-field-icon">💬</span><span class="card-field-val">email with the date and the time is sent</span></div></div>
+      <div class="card-actions">
+        <span class="card-tag">Meeting</span>
+        <button class="card-edit" onclick="openEditModal(22, 0)" title="Edit">✎</button>
+        <button class="card-delete" onclick="deleteCard(22, 0)" title="Remove">✕</button>
+      </div>
+    </div>
+  
+    <div class="meeting-card type-prospecting" draggable="true" data-date="22" data-index="1" style="animation-delay:0.05s">
+      <div class="card-time">11:00</div>
+      <div class="card-title">KRASSKY SIA</div>
+      <div class="card-detail">Prospecting Showroom</div>
+      <div class="card-fields">
+        <div class="card-field"><span class="card-field-icon">📍</span><span class="card-field-val">Duntes Street 3, Riga, LV-1013</span></div>
+        <div class="card-field"><span class="card-field-icon">👤</span><span class="card-field-val">Ilze Graudiņa, ilze.graudina@krassky.lv</span></div>
+        <div class="card-field"><span class="card-field-icon">📞</span><span class="card-field-val">+371 67781400</span></div>
+      </div>
+      <div class="card-fields" style="margin-top:0.35rem;padding-top:0.3rem;border-top:1px dashed var(--border)"><div class="card-field"><span class="card-field-icon">💬</span><span class="card-field-val">to pass by and to leave the catalogue</span></div></div>
+      <div class="card-actions">
+        <span class="card-tag">Prospecting</span>
+        <button class="card-edit" onclick="openEditModal(22, 1)" title="Edit">✎</button>
+        <button class="card-delete" onclick="deleteCard(22, 1)" title="Remove">✕</button>
+      </div>
+    </div>
+  
+    <div class="meeting-card type-client" draggable="true" data-date="22" data-index="2" style="animation-delay:0.1s">
+      <div class="card-time">13:30</div>
+      <div class="card-title">KATZ</div>
+      <div class="card-detail">Ex-Client 45%, 2024, total 4606.80 euros, TO BE CONFIRMED</div>
+      <div class="card-fields">
+        <div class="card-field"><span class="card-field-icon">📍</span><span class="card-field-val">Citadeles iela 6, Centra rajons, Rīga, LV-1010</span></div>
+        <div class="card-field"><span class="card-field-icon">👤</span><span class="card-field-val">Tatijana, tm@katz.lv</span></div>
+        <div class="card-field"><span class="card-field-icon">📞</span><span class="card-field-val">+371 67813412</span></div>
+      </div>
+      <div class="card-fields" style="margin-top:0.35rem;padding-top:0.3rem;border-top:1px dashed var(--border)"><div class="card-field"><span class="card-field-icon">💬</span><span class="card-field-val">telefone is off, email with meeting request is sent</span></div></div>
+      <div class="card-actions">
+        <span class="card-tag">Meeting</span>
+        <button class="card-edit" onclick="openEditModal(22, 2)" title="Edit">✎</button>
+        <button class="card-delete" onclick="deleteCard(22, 2)" title="Remove">✕</button>
+      </div>
+    </div>
+  
+    <div class="meeting-card type-prospecting" draggable="true" data-date="22" data-index="3" style="animation-delay:0.15000000000000002s">
+      <div class="card-time">15:00</div>
+      <div class="card-title">ARCHDECO Design Center</div>
+      
+      
+      
+      <div class="card-actions">
+        <span class="card-tag">Prospecting</span>
+        <button class="card-edit" onclick="openEditModal(22, 3)" title="Edit">✎</button>
+        <button class="card-delete" onclick="deleteCard(22, 3)" title="Remove">✕</button>
+      </div>
+    </div>
+  
+    <div class="meeting-card type-prospecting" draggable="true" data-date="22" data-index="4" style="animation-delay:0.2s">
+      <div class="card-time">16:30</div>
+      <div class="card-title">TRINITI</div>
+      
+      
+      
+      <div class="card-actions">
+        <span class="card-tag">Prospecting</span>
+        <button class="card-edit" onclick="openEditModal(22, 4)" title="Edit">✎</button>
+        <button class="card-delete" onclick="deleteCard(22, 4)" title="Remove">✕</button>
+      </div>
+    </div>
+  
+    <div class="meeting-card type-prospecting" draggable="true" data-date="22" data-index="5" style="animation-delay:0.25s">
+      <div class="card-time">17:00</div>
+      <div class="card-title">DECCO CENTRS</div>
+      <div class="card-detail">Furniture Shopping Center</div>
+      
+      
+      <div class="card-actions">
+        <span class="card-tag">Prospecting</span>
+        <button class="card-edit" onclick="openEditModal(22, 5)" title="Edit">✎</button>
+        <button class="card-delete" onclick="deleteCard(22, 5)" title="Remove">✕</button>
+      </div>
+    </div>
+  
+        <button class="add-btn" onclick="openModal(22)">+ Add entry</button>
+      </div>
+    </div><div class="day-col is-weekend">
+      <div class="day-header" style="display:flex;align-items:center;justify-content:space-between;">
+        <div class="day-info">
+          <div class="day-num">23</div>
+          <div class="day-name">May · Sat</div>
+        </div>
+        <div style="display:flex;flex-direction:column;align-items:flex-end;gap:0.4rem">
+          
+          <div style="display:flex;align-items:center;gap:0.35rem;">
+            <button class="sort-btn" onclick="sortByTime(23)" title="Sort by time">⏱ Sort</button>
+            <div class="count-badge">1</div>
+          </div>
+        </div>
+      </div>
+      <div class="day-body" id="body-23">
+        
+    <div class="meeting-card type-note" draggable="true" data-date="23" data-index="0" style="animation-delay:0s">
+      <div class="card-time">09:00</div>
+      <div class="card-title">REST</div>
+      <div class="card-detail">REST</div>
+      
+      
+      <div class="card-actions">
+        <span class="card-tag">Note</span>
+        <button class="card-edit" onclick="openEditModal(23, 0)" title="Edit">✎</button>
+        <button class="card-delete" onclick="deleteCard(23, 0)" title="Remove">✕</button>
+      </div>
+    </div>
+  
+        <button class="add-btn" onclick="openModal(23)">+ Add entry</button>
+      </div>
+    </div><div class="day-col is-weekend">
+      <div class="day-header" style="display:flex;align-items:center;justify-content:space-between;">
+        <div class="day-info">
+          <div class="day-num">24</div>
+          <div class="day-name">May · Sun</div>
+        </div>
+        <div style="display:flex;flex-direction:column;align-items:flex-end;gap:0.4rem">
+          
+          <div style="display:flex;align-items:center;gap:0.35rem;">
+            <button class="sort-btn" onclick="sortByTime(24)" title="Sort by time">⏱ Sort</button>
+            <div class="count-badge">2</div>
+          </div>
+        </div>
+      </div>
+      <div class="day-body" id="body-24">
+        
+    <div class="meeting-card type-travel" draggable="true" data-date="24" data-index="0" style="animation-delay:0s">
+      <div class="card-time">16:00</div>
+      <div class="card-title">Travel Vilnus</div>
+      
+      
+      
+      <div class="card-actions">
+        <span class="card-tag">Travel</span>
+        <button class="card-edit" onclick="openEditModal(24, 0)" title="Edit">✎</button>
+        <button class="card-delete" onclick="deleteCard(24, 0)" title="Remove">✕</button>
+      </div>
+    </div>
+  
+    <div class="meeting-card type-hotel" draggable="true" data-date="24" data-index="1" style="animation-delay:0.05s">
+      <div class="card-time">21:00</div>
+      <div class="card-title">Vilnus</div>
+      
+      
+      
+      <div class="card-actions">
+        <span class="card-tag">Hotel</span>
+        <button class="card-edit" onclick="openEditModal(24, 1)" title="Edit">✎</button>
+        <button class="card-delete" onclick="deleteCard(24, 1)" title="Remove">✕</button>
+      </div>
+    </div>
+  
+        <button class="add-btn" onclick="openModal(24)">+ Add entry</button>
+      </div>
+    </div><div class="day-col">
+      <div class="day-header" style="display:flex;align-items:center;justify-content:space-between;">
+        <div class="day-info">
+          <div class="day-num">25</div>
+          <div class="day-name">May · Mon</div>
+        </div>
+        <div style="display:flex;flex-direction:column;align-items:flex-end;gap:0.4rem">
+          <div class="day-city">Vilnius</div>
+          <div style="display:flex;align-items:center;gap:0.35rem;">
+            <button class="sort-btn" onclick="sortByTime(25)" title="Sort by time">⏱ Sort</button>
+            <div class="count-badge">7</div>
+          </div>
+        </div>
+      </div>
+      <div class="day-body" id="body-25">
+        
+    <div class="meeting-card type-client" draggable="true" data-date="25" data-index="0" style="animation-delay:0s">
+      <div class="card-time">10:00</div>
+      <div class="card-title">STUDIO DOSS</div>
+      
+      
+      
+      <div class="card-actions">
+        <span class="card-tag">Meeting</span>
+        <button class="card-edit" onclick="openEditModal(25, 0)" title="Edit">✎</button>
+        <button class="card-delete" onclick="deleteCard(25, 0)" title="Remove">✕</button>
+      </div>
+    </div>
+  
+    <div class="meeting-card type-prospecting" draggable="true" data-date="25" data-index="1" style="animation-delay:0.05s">
+      <div class="card-time">12:30</div>
+      <div class="card-title">DESIGN PLUS</div>
+      
+      
+      
+      <div class="card-actions">
+        <span class="card-tag">Prospecting</span>
+        <button class="card-edit" onclick="openEditModal(25, 1)" title="Edit">✎</button>
+        <button class="card-delete" onclick="deleteCard(25, 1)" title="Remove">✕</button>
+      </div>
+    </div>
+  
+    <div class="meeting-card type-prospecting" draggable="true" data-date="25" data-index="2" style="animation-delay:0.1s">
+      <div class="card-time">13:00</div>
+      <div class="card-title">NM STUDIO</div>
+      
+      
+      
+      <div class="card-actions">
+        <span class="card-tag">Prospecting</span>
+        <button class="card-edit" onclick="openEditModal(25, 2)" title="Edit">✎</button>
+        <button class="card-delete" onclick="deleteCard(25, 2)" title="Remove">✕</button>
+      </div>
+    </div>
+  
+    <div class="meeting-card type-prospecting" draggable="true" data-date="25" data-index="3" style="animation-delay:0.15000000000000002s">
+      <div class="card-time">14:30</div>
+      <div class="card-title">DISTYLE</div>
+      
+      
+      
+      <div class="card-actions">
+        <span class="card-tag">Prospecting</span>
+        <button class="card-edit" onclick="openEditModal(25, 3)" title="Edit">✎</button>
+        <button class="card-delete" onclick="deleteCard(25, 3)" title="Remove">✕</button>
+      </div>
+    </div>
+  
+    <div class="meeting-card type-client" draggable="true" data-date="25" data-index="4" style="animation-delay:0.2s">
+      <div class="card-time">15:00</div>
+      <div class="card-title">Ease Baldai</div>
+      <div class="card-detail">Our Display</div>
+      <div class="card-fields">
+        <div class="card-field"><span class="card-field-icon">📍</span><span class="card-field-val">Vytenio st. 46, LT-03229, Vilnius</span></div>
+        <div class="card-field"><span class="card-field-icon">👤</span><span class="card-field-val">Arunas, arunas@easebaldai.lt</span></div>
+        <div class="card-field"><span class="card-field-icon">📞</span><span class="card-field-val">+370 68789928</span></div>
+      </div>
+      
+      <div class="card-actions">
+        <span class="card-tag">Meeting</span>
+        <button class="card-edit" onclick="openEditModal(25, 4)" title="Edit">✎</button>
+        <button class="card-delete" onclick="deleteCard(25, 4)" title="Remove">✕</button>
+      </div>
+    </div>
+  
+    <div class="meeting-card type-prospecting" draggable="true" data-date="25" data-index="5" style="animation-delay:0.25s">
+      <div class="card-time">15:00</div>
+      <div class="card-title">INTERIO</div>
+      
+      
+      
+      <div class="card-actions">
+        <span class="card-tag">Prospecting</span>
+        <button class="card-edit" onclick="openEditModal(25, 5)" title="Edit">✎</button>
+        <button class="card-delete" onclick="deleteCard(25, 5)" title="Remove">✕</button>
+      </div>
+    </div>
+  
+    <div class="meeting-card type-client" draggable="true" data-date="25" data-index="6" style="animation-delay:0.30000000000000004s">
+      <div class="card-time">16:00</div>
+      <div class="card-title">CASA BELA</div>
+      
+      
+      
+      <div class="card-actions">
+        <span class="card-tag">Meeting</span>
+        <button class="card-edit" onclick="openEditModal(25, 6)" title="Edit">✎</button>
+        <button class="card-delete" onclick="deleteCard(25, 6)" title="Remove">✕</button>
+      </div>
+    </div>
+  
+        <button class="add-btn" onclick="openModal(25)">+ Add entry</button>
+      </div>
+    </div><div class="day-col">
+      <div class="day-header" style="display:flex;align-items:center;justify-content:space-between;">
+        <div class="day-info">
+          <div class="day-num">26</div>
+          <div class="day-name">May · Tue</div>
+        </div>
+        <div style="display:flex;flex-direction:column;align-items:flex-end;gap:0.4rem">
+          <div class="day-city">Vilnius</div>
+          <div style="display:flex;align-items:center;gap:0.35rem;">
+            <button class="sort-btn" onclick="sortByTime(26)" title="Sort by time">⏱ Sort</button>
+            <div class="count-badge">6</div>
+          </div>
+        </div>
+      </div>
+      <div class="day-body" id="body-26">
+        
+    <div class="meeting-card type-client" draggable="true" data-date="26" data-index="0" style="animation-delay:0s">
+      <div class="card-time">10:30</div>
+      <div class="card-title">NOORU HOME</div>
+      <div class="card-detail">Prospecting, focus
+CONFIRMED</div>
+      <div class="card-fields">
+        <div class="card-field"><span class="card-field-icon">📍</span><span class="card-field-val">Ožiarūčių g 3, Avižieniai, 14185 Vilniaus r. sav.</span></div>
+        <div class="card-field"><span class="card-field-icon">👤</span><span class="card-field-val">Mr. Helmutas Stankevicius</span></div>
+        <div class="card-field"><span class="card-field-icon">📞</span><span class="card-field-val">+370 686 35313</span></div>
+      </div>
+      <div class="card-fields" style="margin-top:0.35rem;padding-top:0.3rem;border-top:1px dashed var(--border)"><div class="card-field"><span class="card-field-icon">💬</span><span class="card-field-val">to send the email with time and date</span></div></div>
+      <div class="card-actions">
+        <span class="card-tag">Meeting</span>
+        <button class="card-edit" onclick="openEditModal(26, 0)" title="Edit">✎</button>
+        <button class="card-delete" onclick="deleteCard(26, 0)" title="Remove">✕</button>
+      </div>
+    </div>
+  
+    <div class="meeting-card type-client" draggable="true" data-date="26" data-index="1" style="animation-delay:0.05s">
+      <div class="card-time">12:30</div>
+      <div class="card-title">LIGHTHOUSE STUDIO</div>
+      <div class="card-detail">Client, 2021-2022-2025-2026,total 37657.90 euros 
+CONFIRMED</div>
+      <div class="card-fields">
+        <div class="card-field"><span class="card-field-icon">📍</span><span class="card-field-val">Kęstučio g. 34, 08112 Vilnius</span></div>
+        <div class="card-field"><span class="card-field-icon">👤</span><span class="card-field-val">Jolanta Gaube / Ieva Makutyté, vilnius@lighthousestudio.lt</span></div>
+        <div class="card-field"><span class="card-field-icon">📞</span><span class="card-field-val">+370 614 44 036</span></div>
+      </div>
+      <div class="card-fields" style="margin-top:0.35rem;padding-top:0.3rem;border-top:1px dashed var(--border)"><div class="card-field"><span class="card-field-icon">💬</span><span class="card-field-val">to sent the email</span></div></div>
+      <div class="card-actions">
+        <span class="card-tag">Meeting</span>
+        <button class="card-edit" onclick="openEditModal(26, 1)" title="Edit">✎</button>
+        <button class="card-delete" onclick="deleteCard(26, 1)" title="Remove">✕</button>
+      </div>
+    </div>
+  
+    <div class="meeting-card type-prospecting" draggable="true" data-date="26" data-index="2" style="animation-delay:0.1s">
+      <div class="card-time">14:30</div>
+      <div class="card-title">DUENE INTERIOR</div>
+      <div class="card-detail">Prospecting</div>
+      <div class="card-fields">
+        <div class="card-field"><span class="card-field-icon">📍</span><span class="card-field-val">Žirmūnų street 68A, Vilnus</span></div>
+        <div class="card-field"><span class="card-field-icon">👤</span><span class="card-field-val">Brigita Janusauskaite</span></div>
+        <div class="card-field"><span class="card-field-icon">📞</span><span class="card-field-val">+370 645 05 155</span></div>
+      </div>
+      <div class="card-fields" style="margin-top:0.35rem;padding-top:0.3rem;border-top:1px dashed var(--border)"><div class="card-field"><span class="card-field-icon">💬</span><span class="card-field-val">to send whatsapp</span></div></div>
+      <div class="card-actions">
+        <span class="card-tag">Prospecting</span>
+        <button class="card-edit" onclick="openEditModal(26, 2)" title="Edit">✎</button>
+        <button class="card-delete" onclick="deleteCard(26, 2)" title="Remove">✕</button>
+      </div>
+    </div>
+  
+    <div class="meeting-card type-prospecting" draggable="true" data-date="26" data-index="3" style="animation-delay:0.15000000000000002s">
+      <div class="card-time">14:00</div>
+      <div class="card-title">Lucidus Techno UAB</div>
+      
+      <div class="card-fields">
+        <div class="card-field"><span class="card-field-icon">📍</span><span class="card-field-val">Mokslininkų g. 6a, 08412 Vilnius, Lituânia</span></div>
+        
+        
+      </div>
+      
+      <div class="card-actions">
+        <span class="card-tag">Prospecting</span>
+        <button class="card-edit" onclick="openEditModal(26, 3)" title="Edit">✎</button>
+        <button class="card-delete" onclick="deleteCard(26, 3)" title="Remove">✕</button>
+      </div>
+    </div>
+  
+    <div class="meeting-card type-client" draggable="true" data-date="26" data-index="4" style="animation-delay:0.2s">
+      <div class="card-time">15:30</div>
+      <div class="card-title">UAB "JP interjero studija"</div>
+      <div class="card-detail">Client, 2021-2023-2025-2026, total 16249.00 euros
+info@jpinteriorhouse.com</div>
+      <div class="card-fields">
+        <div class="card-field"><span class="card-field-icon">📍</span><span class="card-field-val">Aukštaičių g. 4A, 11341 Vilnius</span></div>
+        <div class="card-field"><span class="card-field-icon">👤</span><span class="card-field-val">Lilijana, info@jpinteriorhouse.com</span></div>
+        <div class="card-field"><span class="card-field-icon">📞</span><span class="card-field-val">+370 64044223</span></div>
+      </div>
+      
+      <div class="card-actions">
+        <span class="card-tag">Meeting</span>
+        <button class="card-edit" onclick="openEditModal(26, 4)" title="Edit">✎</button>
+        <button class="card-delete" onclick="deleteCard(26, 4)" title="Remove">✕</button>
+      </div>
+    </div>
+  
+    <div class="meeting-card type-prospecting" draggable="true" data-date="26" data-index="5" style="animation-delay:0.25s">
+      <div class="card-time">17:00</div>
+      <div class="card-title">FURNIBAY</div>
+      
+      
+      
+      <div class="card-actions">
+        <span class="card-tag">Prospecting</span>
+        <button class="card-edit" onclick="openEditModal(26, 5)" title="Edit">✎</button>
+        <button class="card-delete" onclick="deleteCard(26, 5)" title="Remove">✕</button>
+      </div>
+    </div>
+  
+        <button class="add-btn" onclick="openModal(26)">+ Add entry</button>
+      </div>
+    </div><div class="day-col">
+      <div class="day-header" style="display:flex;align-items:center;justify-content:space-between;">
+        <div class="day-info">
+          <div class="day-num">27</div>
+          <div class="day-name">May · Wed</div>
+        </div>
+        <div style="display:flex;flex-direction:column;align-items:flex-end;gap:0.4rem">
+          <div class="day-city">Kaunas</div>
+          <div style="display:flex;align-items:center;gap:0.35rem;">
+            <button class="sort-btn" onclick="sortByTime(27)" title="Sort by time">⏱ Sort</button>
+            <div class="count-badge">6</div>
+          </div>
+        </div>
+      </div>
+      <div class="day-body" id="body-27">
+        
+    <div class="meeting-card type-client" draggable="true" data-date="27" data-index="0" style="animation-delay:0s">
+      <div class="card-time">10:00</div>
+      <div class="card-title">EVA DECO</div>
+      <div class="card-detail">Prospecting, they are interested
+CONFIRMED</div>
+      <div class="card-fields">
+        <div class="card-field"><span class="card-field-icon">📍</span><span class="card-field-val">Savanorių Ave. 168,  Kaunas</span></div>
+        <div class="card-field"><span class="card-field-icon">👤</span><span class="card-field-val">Inga, info@evadeco.eu</span></div>
+        <div class="card-field"><span class="card-field-icon">📞</span><span class="card-field-val">+370 667 19971</span></div>
+      </div>
+      <div class="card-fields" style="margin-top:0.35rem;padding-top:0.3rem;border-top:1px dashed var(--border)"><div class="card-field"><span class="card-field-icon">💬</span><span class="card-field-val">confirmed, to send the email</span></div></div>
+      <div class="card-actions">
+        <span class="card-tag">Meeting</span>
+        <button class="card-edit" onclick="openEditModal(27, 0)" title="Edit">✎</button>
+        <button class="card-delete" onclick="deleteCard(27, 0)" title="Remove">✕</button>
+      </div>
+    </div>
+  
+    <div class="meeting-card type-client" draggable="true" data-date="27" data-index="1" style="animation-delay:0.05s">
+      <div class="card-time">11:30</div>
+      <div class="card-title">BALDAI NAMAS</div>
+      <div class="card-detail">Prospecting 
+CONFIRMED</div>
+      <div class="card-fields">
+        <div class="card-field"><span class="card-field-icon">📍</span><span class="card-field-val">Savanorių pr. 170, Kaunas</span></div>
+        <div class="card-field"><span class="card-field-icon">👤</span><span class="card-field-val">Paulius Gesevicius, info@baldainamams.lt</span></div>
+        <div class="card-field"><span class="card-field-icon">📞</span><span class="card-field-val">+370 686 16818</span></div>
+      </div>
+      <div class="card-fields" style="margin-top:0.35rem;padding-top:0.3rem;border-top:1px dashed var(--border)"><div class="card-field"><span class="card-field-icon">💬</span><span class="card-field-val">to confirm the meeting 3 days before</span></div></div>
+      <div class="card-actions">
+        <span class="card-tag">Meeting</span>
+        <button class="card-edit" onclick="openEditModal(27, 1)" title="Edit">✎</button>
+        <button class="card-delete" onclick="deleteCard(27, 1)" title="Remove">✕</button>
+      </div>
+    </div>
+  
+    <div class="meeting-card type-prospecting" draggable="true" data-date="27" data-index="2" style="animation-delay:0.1s">
+      <div class="card-time">12:30</div>
+      <div class="card-title">DECO END</div>
+      
+      
+      
+      <div class="card-actions">
+        <span class="card-tag">Prospecting</span>
+        <button class="card-edit" onclick="openEditModal(27, 2)" title="Edit">✎</button>
+        <button class="card-delete" onclick="deleteCard(27, 2)" title="Remove">✕</button>
+      </div>
+    </div>
+  
+    <div class="meeting-card type-client" draggable="true" data-date="27" data-index="3" style="animation-delay:0.15000000000000002s">
+      <div class="card-time">14:30</div>
+      <div class="card-title">ELEGANT HOME</div>
+      <div class="card-detail">Prospecting, CONFIRMED</div>
+      <div class="card-fields">
+        <div class="card-field"><span class="card-field-icon">📍</span><span class="card-field-val">Savanorių Ave. 166, Kaunas</span></div>
+        <div class="card-field"><span class="card-field-icon">👤</span><span class="card-field-val">Dalius, dalius@eleganthome.lt</span></div>
+        <div class="card-field"><span class="card-field-icon">📞</span><span class="card-field-val">+370 687 58971</span></div>
+      </div>
+      <div class="card-fields" style="margin-top:0.35rem;padding-top:0.3rem;border-top:1px dashed var(--border)"><div class="card-field"><span class="card-field-icon">💬</span><span class="card-field-val">to confirm on 25th of May</span></div></div>
+      <div class="card-actions">
+        <span class="card-tag">Meeting</span>
+        <button class="card-edit" onclick="openEditModal(27, 3)" title="Edit">✎</button>
+        <button class="card-delete" onclick="deleteCard(27, 3)" title="Remove">✕</button>
+      </div>
+    </div>
+  
+    <div class="meeting-card type-prospecting" draggable="true" data-date="27" data-index="4" style="animation-delay:0.2s">
+      <div class="card-time">17:00</div>
+      <div class="card-title">LE DELUXE</div>
+      
+      
+      
+      <div class="card-actions">
+        <span class="card-tag">Prospecting</span>
+        <button class="card-edit" onclick="openEditModal(27, 4)" title="Edit">✎</button>
+        <button class="card-delete" onclick="deleteCard(27, 4)" title="Remove">✕</button>
+      </div>
+    </div>
+  
+    <div class="meeting-card type-prospecting" draggable="true" data-date="27" data-index="5" style="animation-delay:0.25s">
+      <div class="card-time">18:00</div>
+      <div class="card-title">RIGHETTO STUDIO</div>
+      
+      
+      
+      <div class="card-actions">
+        <span class="card-tag">Prospecting</span>
+        <button class="card-edit" onclick="openEditModal(27, 5)" title="Edit">✎</button>
+        <button class="card-delete" onclick="deleteCard(27, 5)" title="Remove">✕</button>
+      </div>
+    </div>
+  
+        <button class="add-btn" onclick="openModal(27)">+ Add entry</button>
+      </div>
+    </div></div>
+
+<!-- Modal -->
+<div class="modal-overlay" id="modalOverlay">
+  <div class="modal">
+    <h2 id="modalTitle" class="edit-mode">Edit Entry · May 22</h2>
+    <label>Type</label>
+    <select id="cardType">
+      <option value="client">Client Meeting</option>
+      <option value="prospecting">Prospecting</option>
+      <option value="travel">Travel / Route</option>
+      <option value="hotel">Accommodation</option>
+      <option value="note">Note / Reminder</option>
+    </select>
+    <label>Time (optional)</label>
+    <input type="time" id="cardTime">
+    <label>Title</label>
+    <input type="text" id="cardTitleInput" placeholder="e.g. Meeting with Palazzo Interiors">
+    <label>Details (optional)</label>
+    <textarea id="cardDetail" rows="2" placeholder="Notes, reminders…"></textarea>
+    <label>Address</label>
+    <input type="text" id="cardAddress" placeholder="e.g. Kentmanni 6, 10141 Tallinn">
+    <label>Contact Person</label>
+    <input type="text" id="cardContact" placeholder="e.g. Anna Mäkinen">
+    <label>Phone Number</label>
+    <input type="text" id="cardPhone" placeholder="e.g. +372 5123 4567">
+    <label>Comments</label>
+    <textarea id="cardComments" rows="2" placeholder="e.g. Follow-up needed, bring catalogue…"></textarea>
+    <div class="modal-actions">
+      <button class="btn-cancel" onclick="closeModal()">Cancel</button>
+      <button class="btn-primary" id="saveBtn" onclick="saveCard()">Save Changes</button>
+    </div>
+  </div>
+</div>
+
+<script>
+const days = [
+  { date: 18, name: 'Mon', city: 'Tallinn' },
+  { date: 19, name: 'Tue', city: 'Tallinn' },
+  { date: 20, name: 'Wed', city: 'Tallinn' },
+  { date: 21, name: 'Thu', city: 'Pärnu' },
+  { date: 22, name: 'Fri', city: 'Riga' },
+  { date: 23, name: 'Sat', city: '' },
+  { date: 24, name: 'Sun', city: '' },
+  { date: 25, name: 'Mon', city: 'Vilnius' },
+  { date: 26, name: 'Tue', city: 'Vilnius' },
+  { date: 27, name: 'Wed', city: 'Kaunas' },
+];
+
+const typeLabel = { client: 'Meeting', prospecting: 'Prospecting', travel: 'Travel', hotel: 'Hotel', note: 'Note' };
+const typeClass = { client: 'type-client', prospecting: 'type-prospecting', travel: 'type-travel', hotel: 'type-hotel', note: 'type-note' };
+
+let data = {};
+const STORAGE_KEY = 'baltic-kanban-v2';
+
+function load() {
+  try {
+    const raw = localStorage.getItem(STORAGE_KEY);
+    if (raw) data = JSON.parse(raw);
+    // migrate old key
+    if (!Object.keys(data).length) {
+      const old = localStorage.getItem('baltic-kanban-v1');
+      if (old) data = JSON.parse(old);
+    }
+  } catch(e) {}
+  days.forEach(d => { if (!data[d.date]) data[d.date] = []; });
+}
+
+function save() {
+  try { localStorage.setItem(STORAGE_KEY, JSON.stringify(data)); } catch(e) {}
+}
+
+let activeDay = null;
+let editIndex = null; // null = add mode, number = edit mode
+
+function timeVal(t) {
+  if (!t) return '99:99'; // no time goes to bottom
+  return t;
+}
+
+function sortByTime(date) {
+  data[date].sort((a, b) => timeVal(a.time).localeCompare(timeVal(b.time)));
+  save();
+  render();
+}
+
+function render() {
+  const board = document.getElementById('board');
+  board.innerHTML = '';
+  days.forEach(day => {
+    const isWeekend = day.name === 'Sat' || day.name === 'Sun';
+    const cards = data[day.date] || [];
+    const col = document.createElement('div');
+    col.className = 'day-col' + (isWeekend ? ' is-weekend' : '');
+
+    col.innerHTML = `
+      <div class="day-header" style="display:flex;align-items:center;justify-content:space-between;">
+        <div class="day-info">
+          <div class="day-num">${day.date}</div>
+          <div class="day-name">May · ${day.name}</div>
+        </div>
+        <div style="display:flex;flex-direction:column;align-items:flex-end;gap:0.4rem">
+          ${day.city ? `<div class="day-city">${day.city}</div>` : ''}
+          <div style="display:flex;align-items:center;gap:0.35rem;">
+            <button class="sort-btn" onclick="sortByTime(${day.date})" title="Sort by time">⏱ Sort</button>
+            <div class="count-badge">${cards.length}</div>
+          </div>
+        </div>
+      </div>
+      <div class="day-body" id="body-${day.date}">
+        ${cards.map((c, i) => renderCard(c, i, day.date)).join('')}
+        <button class="add-btn" onclick="openModal(${day.date})">+ Add entry</button>
+      </div>
+    `;
+    board.appendChild(col);
+  });
+
+  // Attach drag events after render
+  days.forEach(day => {
+    attachDrag(day.date);
+  });
+}
+
+function renderCard(c, i, date) {
+  function fieldRow(icon, val) {
+    if (!val) return '';
+    const isTbc = val.toLowerCase() === 'tbc' || val.toLowerCase() === '—';
+    return `<div class="card-field"><span class="card-field-icon">${icon}</span><span class="card-field-val${isTbc?' is-tbc':''}">${escHtml(val)}</span></div>`;
+  }
+  const hasFields = c.address || c.contact || c.phone;
+  return `
+    <div class="meeting-card ${typeClass[c.type] || 'type-note'}" draggable="true" data-date="${date}" data-index="${i}" style="animation-delay:${i*0.05}s">
+      <div class="card-time">${c.time || '—'}</div>
+      <div class="card-title">${escHtml(c.title)}</div>
+      ${c.detail ? `<div class="card-detail">${escHtml(c.detail)}</div>` : ''}
+      ${hasFields ? `<div class="card-fields">
+        ${fieldRow('📍', c.address)}
+        ${fieldRow('👤', c.contact)}
+        ${fieldRow('📞', c.phone)}
+      </div>` : ''}
+      ${c.comments ? `<div class="card-fields" style="margin-top:0.35rem;padding-top:0.3rem;border-top:1px dashed var(--border)">${fieldRow('💬', c.comments)}</div>` : ''}
+      <div class="card-actions">
+        <span class="card-tag">${typeLabel[c.type] || 'Note'}</span>
+        <button class="card-edit" onclick="openEditModal(${date}, ${i})" title="Edit">✎</button>
+        <button class="card-delete" onclick="deleteCard(${date}, ${i})" title="Remove">✕</button>
+      </div>
+    </div>
+  `;
+}
+
+let dragSrc = null; // { date, index }
+
+function attachDrag(date) {
+  const body = document.getElementById(`body-${date}`);
+  if (!body) return;
+  const cards = body.querySelectorAll('.meeting-card');
+
+  cards.forEach(card => {
+    card.addEventListener('dragstart', e => {
+      dragSrc = { date: parseInt(card.dataset.date), index: parseInt(card.dataset.index) };
+      card.classList.add('dragging');
+      e.dataTransfer.effectAllowed = 'move';
+    });
+    card.addEventListener('dragend', () => {
+      card.classList.remove('dragging');
+      document.querySelectorAll('.drag-over').forEach(el => el.classList.remove('drag-over'));
+    });
+    card.addEventListener('dragover', e => {
+      e.preventDefault();
+      e.dataTransfer.dropEffect = 'move';
+      document.querySelectorAll('.drag-over').forEach(el => el.classList.remove('drag-over'));
+      card.classList.add('drag-over');
+    });
+    card.addEventListener('dragleave', () => {
+      card.classList.remove('drag-over');
+    });
+    card.addEventListener('drop', e => {
+      e.preventDefault();
+      card.classList.remove('drag-over');
+      const targetDate = parseInt(card.dataset.date);
+      const targetIndex = parseInt(card.dataset.index);
+      if (!dragSrc) return;
+      if (dragSrc.date === targetDate && dragSrc.index === targetIndex) return;
+
+      // Same day reorder
+      if (dragSrc.date === targetDate) {
+        const arr = data[targetDate];
+        const [moved] = arr.splice(dragSrc.index, 1);
+        const newTarget = dragSrc.index < targetIndex ? targetIndex - 1 : targetIndex;
+        arr.splice(newTarget, 0, moved);
+        save();
+        render();
+      }
+    });
+  });
+}
+
+function escHtml(str) {
+  return String(str).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+}
+
+function openModal(date) {
+  activeDay = date;
+  editIndex = null;
+  const title = document.getElementById('modalTitle');
+  title.textContent = `Add Entry · May ${date}`;
+  title.className = '';
+  document.getElementById('saveBtn').textContent = 'Add Entry';
+  document.getElementById('cardType').value = 'client';
+  document.getElementById('cardTime').value = '';
+  document.getElementById('cardTitleInput').value = '';
+  document.getElementById('cardDetail').value = '';
+  document.getElementById('cardAddress').value = '';
+  document.getElementById('cardContact').value = '';
+  document.getElementById('cardPhone').value = '';
+  document.getElementById('cardComments').value = '';
+  document.getElementById('modalOverlay').classList.add('open');
+  setTimeout(() => document.getElementById('cardTitleInput').focus(), 200);
+}
+
+function openEditModal(date, index) {
+  activeDay = date;
+  editIndex = index;
+  const card = data[date][index];
+  const title = document.getElementById('modalTitle');
+  title.textContent = `Edit Entry · May ${date}`;
+  title.className = 'edit-mode';
+  document.getElementById('saveBtn').textContent = 'Save Changes';
+  document.getElementById('cardType').value = card.type || 'client';
+  document.getElementById('cardTime').value = card.time || '';
+  document.getElementById('cardTitleInput').value = card.title || '';
+  document.getElementById('cardDetail').value = card.detail || '';
+  document.getElementById('cardAddress').value = card.address || '';
+  document.getElementById('cardContact').value = card.contact || '';
+  document.getElementById('cardPhone').value = card.phone || '';
+  document.getElementById('cardComments').value = card.comments || '';
+  document.getElementById('modalOverlay').classList.add('open');
+  setTimeout(() => document.getElementById('cardTitleInput').focus(), 200);
+}
+
+function closeModal() {
+  document.getElementById('modalOverlay').classList.remove('open');
+  activeDay = null;
+  editIndex = null;
+}
+
+function saveCard() {
+  const title = document.getElementById('cardTitleInput').value.trim();
+  if (!title) { document.getElementById('cardTitleInput').focus(); return; }
+  const card = {
+    type: document.getElementById('cardType').value,
+    time: document.getElementById('cardTime').value,
+    title,
+    detail: document.getElementById('cardDetail').value.trim(),
+    address: document.getElementById('cardAddress').value.trim(),
+    contact: document.getElementById('cardContact').value.trim(),
+    phone: document.getElementById('cardPhone').value.trim(),
+    comments: document.getElementById('cardComments').value.trim(),
+  };
+  if (!data[activeDay]) data[activeDay] = [];
+
+  if (editIndex !== null) {
+    // Edit existing
+    data[activeDay][editIndex] = card;
+  } else {
+    // Add new
+    data[activeDay].push(card);
+  }
+
+  save();
+  closeModal();
+  render();
+}
+
+function deleteCard(date, index) {
+  if (confirm('Remove this entry?')) {
+    data[date].splice(index, 1);
+    save();
+    render();
+  }
+}
+
+document.getElementById('modalOverlay').addEventListener('click', function(e) {
+  if (e.target === this) closeModal();
+});
+
+document.addEventListener('keydown', e => {
+  if (e.key === 'Enter' && document.getElementById('modalOverlay').classList.contains('open')) {
+    const active = document.activeElement;
+    if (active && active.tagName !== 'TEXTAREA') saveCard();
+  }
+  if (e.key === 'Escape') closeModal();
+});
+
+load();
+render();
+</script>
+
+
+</body></html>
